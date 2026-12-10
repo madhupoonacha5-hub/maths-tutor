@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zoey's Math Quest</title>
+<style>
+:root{--bg:#171a2b;--c:#232844;--l:#3a4170;--t:#2ec4b6;--o:#ff9f1c;--g:#ffd166;--ok:#4ade80;--no:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:17px/1.45 "Segoe UI",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--l);color:#fff;min-height:44px}
+button.go{background:var(--t);color:#0b1220;font-weight:700}button.wn{background:var(--o);color:#111;font-weight:700}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;gap:8px;flex-wrap:wrap}h1{font-size:21px;margin:0;color:var(--t)}
+#hud{display:flex;gap:8px;align-items:center}#hud b{color:var(--g)}
+#map{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 10px}#map button{white-space:nowrap;background:var(--c);border:2px solid var(--l)}#map button.on{border-color:var(--t)}
+main{display:grid;grid-template-columns:minmax(240px,30%) 1fr;gap:12px;padding:0 14px 20px}
+@media(max-width:820px){main{grid-template-columns:1fr}#padw{order:2}}
+.card{background:var(--c);border-radius:16px;padding:12px}
+#padw canvas{width:100%;height:340px;background:#fffdf4 repeating-linear-gradient(transparent 0 31px,#cfe3f5 31px 32px);border-radius:10px;touch-action:none;display:block}
+@media(max-width:820px){#padw canvas{height:240px}}
+.tools{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}.tools button{padding:6px 12px;min-height:38px}.sw{width:34px;padding:0}
+#tut{display:flex;gap:10px;align-items:flex-start}#fox{font-size:46px;line-height:1}#fox.hop{animation:hop .6s}#fox.shk{animation:shk .5s}
+@keyframes hop{40%{transform:translateY(-16px)}}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#say{background:var(--bg);border-left:5px solid var(--t);border-radius:12px;padding:10px 14px;flex:1;min-height:64px}
+#board{background:#10131f;border:2px dashed var(--l);border-radius:14px;margin:10px 0;padding:12px;min-height:170px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;justify-content:center}
+.bk{display:inline-flex;gap:3px;align-items:flex-end;flex-wrap:wrap;max-width:280px}.op{font-size:34px;font-weight:800;align-self:center}
+.rod{display:inline-flex;flex-direction:column;border:2px solid var(--t);border-radius:4px;background:var(--t)}.rod i{width:14px;height:9px;border-bottom:1px solid #0a6;border-color:#127b72}
+.sq{width:16px;height:16px;border:2px solid var(--o);background:var(--o);border-radius:3px;display:inline-block}
+.x{opacity:.25;outline:2px dashed var(--no)}.e .rod,.e .sq{background:transparent}.e .rod i{border-color:#475569}.e .rod,.e .sq{cursor:pointer}.e .on.rod{background:var(--t)}.e .on.sq{background:var(--o)}
+.lb{width:100%;text-align:center;font-size:15px;color:#cbd5e1}.big{font-size:40px;font-weight:900}.T{color:var(--t)}.O{color:var(--o)}
+.box{border:2px solid var(--t);border-radius:10px;padding:6px 8px;min-width:70px;text-align:center;font-size:22px}
+#ql{font-size:19px;margin:6px 0}.pt{margin:4px 0;font-size:20px}.dn{color:var(--ok)}.inp{display:inline-block;min-width:70px;border-bottom:3px solid var(--g);text-align:center;font-weight:800;color:var(--g)}
+#pad9{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px}#pad9 button{font-size:22px;font-weight:700;min-height:52px}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.dots{font-size:22px;letter-spacing:4px;color:var(--g)}
+#start{position:fixed;inset:0;background:#171a2bf2;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+#start input{font-size:22px;padding:10px;border-radius:10px;border:2px solid var(--t);text-align:center;background:var(--bg);color:#fff}
+.cf{position:fixed;top:-30px;font-size:28px;animation:fall 1.6s linear forwards;z-index:20;pointer-events:none}@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+#ask{display:flex;gap:8px;margin-top:10px}#ask input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--l);background:var(--bg);color:#fff;font-size:16px;min-width:0}
+</style></head><body>
+<div id="start"><div style="font-size:64px">🦊</div><h1 style="font-size:30px">Zoey's Math Quest</h1><p>What is your name, explorer?</p><input id="nm" maxlength="14"><button class="go" style="font-size:20px;padding:14px 28px" onclick="begin()">🚀 Start!</button></div>
+<header><h1>🦊 <span id="ttl"></span></h1><div id="hud">⭐ <b id="xp">0</b> 🔥 <b id="sk">0</b><button id="snd" onclick="mute=!mute;this.textContent=mute?'🔇':'🔊'">🔊</button><button id="key" onclick="setKey()">🔑</button></div></header>
+<nav id="map"></nav>
+<main>
+<section id="padw" class="card"><b>✏️ My worksheet</b> <span style="font-size:14px;color:#cbd5e1">Draw or write here with your finger</span>
+<div class="tools"><button class="sw" style="background:#1e40af" onclick="col='#1e40af'">&nbsp;</button><button class="sw" style="background:#dc2626" onclick="col='#dc2626'">&nbsp;</button><button class="sw" style="background:#16a34a" onclick="col='#16a34a'">&nbsp;</button><button onclick="col='#fffdf4'">🧽 Rub out</button><button onclick="clr()">🗑️ Clear</button></div><canvas id="pad"></canvas></section>
+<section class="card"><div id="tut"><span id="fox">🦊</span><div id="say"></div></div><div id="board"></div><div id="ql"></div><div id="ctl"></div>
+<div id="ask"><input id="kq" placeholder="Ask Coach Max a question..." onkeydown="if(event.key==='Enter')askAI()"><button class="go" onclick="askAI()">Ask</button></div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let P=JSON.parse(localStorage.getItem('zoey')||'{"name":"Zoey","xp":0,"st":{}}'),mute=false,col='#1e40af',S={},KEY=localStorage.getItem('zkey')||'';
+const save=()=>localStorage.setItem('zoey',JSON.stringify(P));
+function speak(t){$('say').textContent=t;if(mute||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=1.1;speechSynthesis.speak(u)}
+function mood(m){const f=$('fox');f.className='';void f.offsetWidth;f.className=m}
+function boom(){for(let i=0;i<18;i++){const e=document.createElement('div');e.className='cf';e.textContent=['⭐','🎉','✨','🌟'][i%4];e.style.left=R(2,95)+'vw';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),2400)}}
+// ---------- blocks ----------
+const B=(t,o,xt=0,xo=0)=>{let h='<span class="bk">';for(let i=0;i<t;i++)h+='<span class="rod'+(i>=t-xt?' x':'')+'">'+'<i></i>'.repeat(10)+'</span>';h+='</span><span class="bk">';for(let j=0;j<o;j++)h+='<b class="sq'+(j>=o-xo?' x':'')+'"></b>';return h+'</span>'};
+const L=(h,l)=>'<div style="text-align:center">'+h+'<div class="lb">'+l+'</div></div>';
+const gems=(g,n)=>Array.from({length:g},()=>'<div class="box">'+'💎'.repeat(n)+'</div>').join('');
+const hats=n=>'<span class="big"><span class="T">'+(n/10|0)+'</span><span class="O">'+n%10+'</span></span>';
+const bd=(c,t)=>({say:c,vis:t});
+// ---------- chapters ----------
+const num=(ask,a,vis,hint)=>({ask,vis,parts:[{p:'',a}],hint});
+const CH=[
+{n:'Tens & Ones',ic:'🎩',lesson:[
+['Look! This long rod is 1 TEN. It is made of 10 small squares. Each small square is 1 ONE.',L(B(1,0),'1 Ten')+'<span class=op>=</span>'+L(B(0,10),'10 Ones')],
+['Let us make 34. First colour 3 long rods. 3 tens is 30.',L(B(3,0),'3 Tens = 30')],
+['Now colour 4 small squares. 4 ones is 4.',L(B(3,4),'3 Tens and 4 Ones')],
+['We write it like this: 34 = 30 + 4. The left digit is the Tens. The right digit is the Ones.',hats(34)+'<span class=op>=</span><span class="big"><span class=T>30</span> + <span class=O>4</span></span>'],
+['Here is a trick! You can swap 1 ten rod for 10 ones. Now we have 2 tens and 14 ones. 34 = 20 + 14. It is still 34!',L(B(3,4),'34')+'<span class=op>=</span>'+L(B(2,14),'2 Tens and 14 Ones')]],
+sets:[
+{n:'Make it',g:()=>{const n=R(11,79),t=n/10|0,o=n%10;return{build:1,tens:t,ones:o,ask:`Colour the blocks to make ${n}.`,parts:[{p:'Number of tens',a:t},{p:'Number of ones',a:o},{p:`${n} = ? + ${o}`,a:t*10}],hint:`${t} rods are ${t*10}. ${o} small squares are ${o}.`}}},
+{n:'Same number, new way',g:()=>{const n=R(21,79),t=n/10|0,k=t-R(1,Math.min(2,t-1)),o=n-10*k;return{build:1,tens:k,ones:o,ask:`Colour the blocks to make ${n}. Use exactly ${k} tens.`,parts:[{p:'Number of tens',a:k},{p:'Number of ones',a:o},{p:`${n} = ? + ${o}`,a:k*10}],hint:`Swap a ten for ten ones. ${k} tens is ${k*10}, so you need ${o} ones.`}}},
+{n:'Number sentences',g:()=>{if(R(0,2)==0){const t=R(2,7);return num(`${t} tens = ? ones`,t*10,B(t,0),`Each ten is 10 ones. Count by tens: ${Array.from({length:t},(_,i)=>(i+1)*10).join(', ')}.`)}const n=R(21,79),t=n/10|0,k=R(1,t);return num(`${n} = ${k*10} + ?`,n-k*10,B(t,n%10),`${n} take away ${k*10} is ${n-k*10}.`)}},
+{n:'Trade a ten',g:()=>{const t=R(2,7),o=R(0,8);return{vis:B(t,o),ask:`This is ${t} tens and ${o} ones. Trade 1 ten for 10 ones.`,parts:[{p:'Tens now',a:t-1},{p:'Ones now',a:o+10}],hint:`1 ten becomes 10 ones. Tens go down by 1. Ones go up by 10.`}}}]},
+{n:'Adding',ic:'➕',lesson:[
+['Let us add 23 + 14. First, 23 is 2 tens and 3 ones. And 14 is 1 ten and 4 ones.',L(B(2,3),'23')+'<span class=op>+</span>'+L(B(1,4),'14')],
+['Step 1: Add the tens together. 2 tens and 1 ten make 3 tens. That is 30.',L(B(3,0),'20 + 10 = 30')],
+['Step 2: Add the ones together. 3 ones and 4 ones make 7 ones.',L(B(0,7),'3 + 4 = 7')],
+['Step 3: Put them together. 30 and 7 make 37.',L(B(3,7),'30 + 7 = 37')]],
+sets:(()=>{const g=()=>{const ao=R(0,8),bo=R(0,9-ao),at=R(1,7),bt=R(1,8-at);return{at,ao,bt,bo,a:at*10+ao,b:bt*10+bo}};return[
+{n:'Guided steps',g:()=>{const x=g();return{vis:B(x.at,x.ao)+'<span class=op>+</span>'+B(x.bt,x.bo),ask:`${x.a} + ${x.b}`,parts:[{p:`Tens: ${x.at*10} + ${x.bt*10} =`,a:(x.at+x.bt)*10},{p:`Ones: ${x.ao} + ${x.bo} =`,a:x.ao+x.bo},{p:`Together: ${(x.at+x.bt)*10} + ${x.ao+x.bo} =`,a:x.a+x.b}],hint:'Add tens with tens. Add ones with ones. Then put them together.'}}},
+{n:'Count all blocks',g:()=>{const x=g();return num(`How many altogether? ${x.a} + ${x.b} =`,x.a+x.b,B(x.at,x.ao)+'<span class=op>+</span>'+B(x.bt,x.bo),`Tens: ${x.at}+${x.bt}=${x.at+x.bt}. Ones: ${x.ao}+${x.bo}=${x.ao+x.bo}.`)}},
+{n:'On your own',g:()=>{const x=g();return num(`${x.a} + ${x.b} =`,x.a+x.b,'',`Tens: ${x.at*10}+${x.bt*10}. Ones: ${x.ao}+${x.bo}. Put together.`)}}]})()},
+{n:'Adding: new ten',ic:'🔁',lesson:[
+['Now 27 + 15. The ones are 7 and 5.',L(B(2,7),'27')+'<span class=op>+</span>'+L(B(1,5),'15')],
+['7 ones and 5 ones make 12 ones. That is too many! 10 ones can swap for 1 new ten.',L(B(0,12),'12 ones = 1 ten + 2 ones')],
+['Now count the tens: 2 tens, 1 ten, and the 1 new ten make 4 tens.',L(B(4,0),'2 + 1 + 1 = 4 tens')],
+['4 tens and 2 ones make 42. So 27 + 15 = 42!',L(B(4,2),'42')]],
+sets:(()=>{const g=()=>{const ao=R(2,9),bo=R(10-ao,9),at=R(1,6),bt=R(1,Math.min(7-at,6));return{at,ao,bt,bo,a:at*10+ao,b:bt*10+bo}};return[
+{n:'Guided steps',g:()=>{const x=g();return{vis:B(x.at,x.ao)+'<span class=op>+</span>'+B(x.bt,x.bo),ask:`${x.a} + ${x.b}`,parts:[{p:`Ones: ${x.ao} + ${x.bo} =`,a:x.ao+x.bo},{p:`New ten! Tens: ${x.at} + ${x.bt} + 1 =`,a:x.at+x.bt+1},{p:`Answer: ${x.at+x.bt+1} tens and ${(x.ao+x.bo)%10} ones =`,a:x.a+x.b}],hint:'Ones make more than 10. Swap 10 ones for a new ten, then count the tens.'}}},
+{n:'Count all blocks',g:()=>{const x=g();return num(`${x.a} + ${x.b} =`,x.a+x.b,B(x.at,x.ao)+'<span class=op>+</span>'+B(x.bt,x.bo),`Ones ${x.ao}+${x.bo}=${x.ao+x.bo}. Make a new ten. Tens ${x.at}+${x.bt}+1=${x.at+x.bt+1}.`)}},
+{n:'On your own',g:()=>{const x=g();return num(`${x.a} + ${x.b} =`,x.a+x.b,'',`Add the ones first. If you get 10 or more, make a new ten.`)}}]})()},
+{n:'Taking away',ic:'➖',lesson:[
+['Let us do 46 − 21. 46 is 4 tens and 6 ones.',L(B(4,6),'46')],
+['Take away 2 tens. Cross out 2 rods. 4 tens take away 2 tens leaves 2 tens.',L(B(4,6,2,0),'40 − 20 = 20')],
+['Now take away 1 one. Cross out 1 square. 6 ones take away 1 one leaves 5 ones.',L(B(4,6,2,1),'6 − 1 = 5')],
+['Count what is left: 2 tens and 5 ones. That is 25. So 46 − 21 = 25!',L(B(2,5),'25')]],
+sets:(()=>{const g=()=>{const at=R(2,9),bt=R(1,at-1),bo=R(0,8),ao=R(bo,9);return{at,ao,bt,bo,a:at*10+ao,b:bt*10+bo}};return[
+{n:'Guided steps',g:()=>{const x=g();return{vis:B(x.at,x.ao,x.bt,x.bo),ask:`${x.a} − ${x.b}`,parts:[{p:`Tens: ${x.at*10} − ${x.bt*10} =`,a:(x.at-x.bt)*10},{p:`Ones: ${x.ao} − ${x.bo} =`,a:x.ao-x.bo},{p:`Together: ${(x.at-x.bt)*10} + ${x.ao-x.bo} =`,a:x.a-x.b}],hint:'Take away tens from tens. Take away ones from ones. Then put together.'}}},
+{n:'Crossed out blocks',g:()=>{const x=g();return num(`Some blocks are crossed out. How many are left? (${x.a} − ${x.b})`,x.a-x.b,B(x.at,x.ao,x.bt,x.bo),`Count the blocks that are NOT crossed out: ${x.at-x.bt} tens and ${x.ao-x.bo} ones.`)}},
+{n:'On your own',g:()=>{const x=g();return num(`${x.a} − ${x.b} =`,x.a-x.b,'',`Tens: ${x.at*10}−${x.bt*10}. Ones: ${x.ao}−${x.bo}.`)}}]})()},
+{n:'Taking away: trade',ic:'🔄',lesson:[
+['Now 42 − 17. 42 is 4 tens and 2 ones. We must take away 7 ones, but we only have 2!',L(B(4,2),'42')],
+['No problem! Trade 1 ten for 10 ones. Now we have 3 tens and 12 ones.',L(B(3,12),'3 tens and 12 ones')],
+['Take away 7 ones. 12 − 7 = 5. Take away 1 ten. 3 − 1 = 2.',L(B(3,12,1,7),'cross out 1 ten and 7 ones')],
+['Left: 2 tens and 5 ones. That is 25. So 42 − 17 = 25!',L(B(2,5),'25')]],
+sets:(()=>{const g=()=>{const ao=R(0,8),bo=R(ao+1,9),at=R(3,9),bt=R(1,at-1);return{at,ao,bt,bo,a:at*10+ao,b:bt*10+bo}};return[
+{n:'Guided steps',g:()=>{const x=g();return{vis:B(x.at,x.ao)+'<span class=op>−</span>'+B(x.bt,x.bo),ask:`${x.a} − ${x.b}`,parts:[{p:`Trade a ten. Ones now =`,a:x.ao+10},{p:`Ones: ${x.ao+10} − ${x.bo} =`,a:x.ao+10-x.bo},{p:`Tens: ${x.at-1} − ${x.bt} =`,a:x.at-1-x.bt},{p:`Answer =`,a:x.a-x.b}],hint:`${x.ao} is smaller than ${x.bo}. Trade 1 ten for 10 ones.`}}},
+{n:'Count what is left',g:()=>{const x=g();return num(`${x.a} − ${x.b} =`,x.a-x.b,B(x.at-1,x.ao+10,x.bt,x.bo),`Trade a ten first. Then take away ones, then tens.`)}},
+{n:'On your own',g:()=>{const x=g();return num(`${x.a} − ${x.b} =`,x.a-x.b,'',`Not enough ones? Trade 1 ten for 10 ones.`)}}]})()},
+{n:'Groups: times',ic:'✖️',lesson:[
+['Multiplying means equal groups. Here are 3 boxes. Each box has 4 gems.',gems(3,4)],
+['Count them by adding: 4 + 4 + 4 = 12.',gems(3,4)+'<span class=op>→</span><span class=big>12</span>'],
+['A short way to say it: 3 groups of 4 is 3 × 4 = 12.',gems(3,4)+'<span class=op>=</span><span class=big>3 × 4 = 12</span>']],
+sets:[
+{n:'Count the groups',g:()=>{const g=R(2,5),n=R(2,5);return{vis:gems(g,n),ask:`${g} boxes, ${n} gems in each box.`,parts:[{p:`Add: ${Array(g).fill(n).join(' + ')} =`,a:g*n},{p:`${g} × ${n} =`,a:g*n}],hint:`Add ${n} again and again, ${g} times.`}}},
+{n:'Tables 2, 5, 10',g:()=>{const x=[2,5,10][R(0,2)],y=R(2,9);return num(`${x} × ${y} =`,x*y,y<=6?gems(y,Math.min(x,5)).slice(0,0)+'':'',`Count by ${x}s, ${y} times.`)}},
+{n:'Mixed tables',g:()=>{const x=R(2,9),y=R(2,9);return num(`${x} × ${y} =`,x*y,'',`Count by ${x}s, ${y} times, or use ${y} × ${x}.`)}}]},
+{n:'Sharing: divide',ic:'➗',lesson:[
+['Dividing means sharing fairly. Here are 12 gems.',`<span class=big>${'💎'.repeat(12)}</span>`],
+['Share them into 3 boxes. Give one gem to each box, again and again.',gems(3,0)+'<span class=op>←</span><span class=big>💎×12</span>'],
+['Each box gets 4 gems. So 12 ÷ 3 = 4. And 3 × 4 = 12!',gems(3,4)]],
+sets:[
+{n:'Fair share',g:()=>{const g=R(2,5),n=R(2,5);return num(`${g*n} gems shared fairly into ${g} boxes. How many in each box?`,n,gems(g,0)+'<span class=big>'+'💎'.repeat(g*n)+'</span>',`Deal one gem at a time to each box. Or ask: ${g} × ? = ${g*n}.`)}},
+{n:'Tables 2, 5, 10',g:()=>{const x=[2,5,10][R(0,2)],y=R(2,9);return num(`${x*y} ÷ ${x} =`,y,'',`Ask: ${x} × ? = ${x*y}.`)}},
+{n:'Mixed',g:()=>{const x=R(2,9),y=R(2,9);return num(`${x*y} ÷ ${x} =`,y,'',`Ask: ${x} × ? = ${x*y}.`)}}]}
+];
+// ---------- map & lesson ----------
+const key=(c,s)=>c+'_'+s,stars=c=>CH[c].sets.filter((_,s)=>P.st[key(c,s)]).length;
+function hud(){$('xp').textContent=P.xp;$('sk').textContent=S.streak||0;$('ttl').textContent=P.name+"'s Math Quest";$('map').innerHTML=CH.map((c,i)=>`<button class="${S.c===i?'on':''}" onclick="openCh(${i})">${c.ic} ${i+1}. ${c.n} ${'⭐'.repeat(stars(i))}${'☆'.repeat(c.sets.length-stars(i))}</button>`).join('')}
+function begin(){P.name=($('nm').value.trim()||'Zoey');save();$('start').style.display='none';openCh(0)}
+$('nm').value=P.name;
+function openCh(c){S={c,mode:'learn',i:0,streak:0};hud();lesson()}
+function lesson(){const c=CH[S.c],[t,v]=c.lesson[S.i];$('board').innerHTML=v;$('ql').innerHTML=`<b>Lesson: ${c.n}</b> &nbsp; step ${S.i+1} of ${c.lesson.length}`;mood('hop');speak(t);
+$('ctl').innerHTML=(S.i?'<button onclick="S.i--;lesson()">◀ Back</button>':'')+'<button onclick="speak(\''+t.replace(/'/g,"\\'")+'\')">🔊 Say again</button>'+(S.i<c.lesson.length-1?'<button class="go" onclick="S.i++;lesson()">Next ▶</button>':'<button class="go" onclick="menu()">I get it! Let us practise ▶</button>')}
+function menu(){const c=CH[S.c];S.mode='menu';$('board').innerHTML='';$('ql').innerHTML='<b>Pick an exercise set.</b> Get 4 right in a row to win a ⭐!';speak(`Choose a set, ${P.name}. Get 4 right in a row to win a star!`);
+$('ctl').innerHTML=c.sets.map((s,i)=>`<button class="${P.st[key(S.c,i)]?'wn':'go'}" onclick="startSet(${i})">${P.st[key(S.c,i)]?'⭐':'▶'} Set ${i+1}: ${s.n}</button>`).join('')+'<button onclick="S.i=0;lesson()">📖 Watch the lesson again</button>'+(S.c<CH.length-1?`<button onclick="openCh(${S.c+1})">Next chapter ➡️</button>`:'')}
+// ---------- practice ----------
+let cb={r:[],s:[]};
+function startSet(s){S.s=s;S.streak=0;S.mode='play';nq()}
+function nq(){const q=CH[S.c].sets[S.s].g();Object.assign(S,{q,part:0,buf:'',wrong:0,stage:q.build?0:1,done:0});cb={r:Array(8).fill(0),s:Array(32).fill(0)};hud();draw();speak(q.ask)}
+function draw(){const q=S.q,done=S.done;let b='';
+if(S.stage===0){b='<div class="e" style="width:100%;text-align:center">'+L('<span class=bk>'+cb.r.map((v,i)=>`<span class="rod ${v?'on':''}" onclick="tg('r',${i})">`+'<i></i>'.repeat(10)+'</span>').join('')+'</span>','Tap rods: each is 10')+L('<span class=bk>'+cb.s.map((v,i)=>`<b class="sq ${v?'on':''}" onclick="tg('s',${i})"></b>`).join('')+'</span>','Tap squares: each is 1')+'</div>'}
+else b=(q.vis||'')+(q.build?B(q.tens,q.ones):'');
+$('board').innerHTML=b;
+let h=`<div class="dots">${'●'.repeat(S.streak)}${'○'.repeat(4-S.streak)}</div><div>${q.ask}</div>`;
+if(S.stage===1)h+=q.parts.map((p,i)=>`<div class="pt ${i<S.part?'dn':''}">${p.p} ${i<S.part?'<b>'+p.a+'</b> ✔':i===S.part&&!done?'<span class="inp">'+(S.buf||'?')+'</span>':'?'}</div>`).join('');
+$('ql').innerHTML=h;
+if(S.stage===0){const t=cb.r.filter(Boolean).length,o=cb.s.filter(Boolean).length;$('ctl').innerHTML=`<div style="width:100%"><span class=T>${t} tens (${t*10})</span> + <span class=O>${o} ones</span> = <b>${t*10+o}</b></div><button class="go" onclick="chkB()">✅ Check my blocks</button><button onclick="cb={r:Array(8).fill(0),s:Array(32).fill(0)};draw()">Clear</button>`}
+else if(done){$('ctl').innerHTML=S.streak>=4?`<button class="go" onclick="startSet(${S.s})">🔁 More practice</button>`+(S.s<CH[S.c].sets.length-1?`<button class="wn" onclick="startSet(${S.s+1})">Next set ▶</button>`:'')+'<button onclick="menu()">📋 Sets</button><button onclick="openCh(Math.min(CH.length-1,S.c+1))">Next chapter ➡️</button>':'<button class="go" onclick="nq()">Next question ▶</button><button onclick="S.i=0;lesson()">📖 Show me the lesson</button>'}
+else{const k=[1,2,3,4,5,6,7,8,9,'⌫',0,'✔'];$('ctl').innerHTML='<div id="pad9">'+k.map(x=>`<button class="${x==='✔'?'go':''}" onclick="pk('${x}')">${x}</button>`).join('')+'</div>'}}
+function tg(k,i){cb[k][i]^=1;draw()}
+function chkB(){const t=cb.r.filter(Boolean).length,o=cb.s.filter(Boolean).length,q=S.q;if(t===q.tens&&o===q.ones){S.stage=1;mood('hop');speak('Lovely colouring! Now write what you coloured.');draw()}else{S.wrong++;mood('shk');speak(S.wrong>1?`The answer is ${q.tens} rods and ${q.ones} squares. ${q.hint}`:`Not yet, ${P.name}. Try again! ${q.hint}`);if(S.wrong>1){cb.r=cb.r.map((_,i)=>+(i<q.tens));cb.s=cb.s.map((_,i)=>+(i<q.ones));S.streak=0;S.wrong=0;draw()}}}
+function pk(x){if(S.stage!==1||S.done)return;if(x==='⌫')S.buf=S.buf.slice(0,-1);else if(x==='✔')return chk();else if(S.buf.length<3)S.buf+=x;draw()}
+document.addEventListener('keydown',e=>{if(S.mode!=='play'||e.target.tagName==='INPUT')return;if(/^\d$/.test(e.key))pk(e.key);if(e.key==='Backspace')pk('⌫');if(e.key==='Enter')pk('✔')});
+function chk(){if(S.buf==='')return;const q=S.q,p=q.parts[S.part];if(+S.buf===p.a){S.part++;S.buf='';S.wrong=0;if(S.part>=q.parts.length){S.streak++;S.done=1;P.xp+=10;mood('hop');if(S.streak>=4){P.st[key(S.c,S.s)]=1;P.xp+=25;boom();speak(`You did it, ${P.name}! 4 in a row! You earned a star!`)}else speak(['Yes!','Great job!','Super!','Brilliant!'][R(0,3)]+` ${S.streak} in a row.`);save()}else speak('Right! Next part.');}
+else{S.wrong++;S.buf='';mood('shk');if(S.wrong===1)speak(`Not yet, ${P.name}. Try again! ${q.hint}`);else{speak(`The answer is ${p.a}. ${q.hint} Let us try a new one.`);S.streak=0;S.part=q.parts.length;S.done=1;q.parts.forEach(x=>{});}}
+hud();draw()}
+// ---------- worksheet pad ----------
+const cv=$('pad'),cx=cv.getContext('2d');let dr=false,lx=0,ly=0,cw=0;
+function fit(){const r=cv.getBoundingClientRect();if(Math.abs(r.width-cw)<2)return;cw=r.width;const d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.scale(d,d);cx.lineCap='round';cx.lineJoin='round'}
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{fit();dr=true;[lx,ly]=pos(e);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!dr)return;const[x,y]=pos(e);cx.strokeStyle=col;cx.lineWidth=col==='#fffdf4'?22:4;cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x,y);cx.stroke();lx=x;ly=y});
+['pointerup','pointercancel'].forEach(v=>cv.addEventListener(v,()=>dr=false));
+function clr(){cx.clearRect(0,0,cv.width,cv.height)}
+addEventListener('load',fit);addEventListener('resize',()=>{if(Math.abs(cv.getBoundingClientRect().width-cw)>40){cw=0;fit()}});
+// ---------- ask Coach Max (optional AI) ----------
+function setKey(){const k=prompt('Paste a Gemini API key to let Coach Max answer questions (stays in this browser):',KEY);if(k!==null){KEY=k.trim();localStorage.setItem('zkey',KEY);speak(KEY?'My AI brain is connected!':'AI brain is off.')}}
+async function askAI(){const q=$('kq').value.trim();if(!q)return;if(!KEY){speak(`Tap the key button first, ${P.name}, so I can connect my brain.`);return}$('kq').value='';speak('Good question! Let me think...');
+const sys=`You are Coach Max, a kind, fun math tutor for a young child named ${P.name}. Topic: ${CH[S.c||0].n}. Use tens (teal rods) and ones (orange squares). Answer in 2 short, simple sentences. Start with praise.`;let err='';
+for(const m of['gemini-2.5-flash-lite','gemini-2.5-flash']){try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{parts:[{text:q}]}],generationConfig:{temperature:.6,maxOutputTokens:140}})}),d=await r.json();if(d.error){err=d.error.message;continue}speak(d.candidates[0].content.parts[0].text.replace(/\*/g,''));return}catch(e){err=e.message}}speak('My brain had a small problem: '+err)}
+hud();
+</script></body></html>
